@@ -1,0 +1,261 @@
+﻿@model Tarea_2_DanielGutierrezA.Models.ViewModel.TareaViewModel
+
+@{
+    ViewBag.Title = "Editar Tarea";
+    ViewBag.TipoTareas = Session["TipoTarea"];
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Editar Tarea de Programación</h2>
+                <a href="@Url.Action("Index", "Tarea")" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Cancelar
+                </a>
+            </div>
+
+            <div id="messageContainer"></div>
+
+            <!--<div class="card shadow">
+                <div class="card-body">
+                    <div id="loadingForm" class="text-center">
+                        <div class="spinner-border" role="status">
+                            <span class="visually-hidden">Cargando...</span>
+                        </div>
+                    </div>-->
+
+            <form id="editarTareaForm" class="d-none">
+                <input type="hidden" id="tareaId">
+
+                <div class="form-group mb-3">
+                    <label for="titulo">Título de la Tarea <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="titulo" name="titulo" required>
+                    <small class="text-danger" id="tituloError"></small>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="descripcion">Descripción <span class="text-danger">*</span></label>
+                    <textarea class="form-control" id="descripcion" name="descripcion" rows="5" required></textarea>
+                    <small class="text-muted">Describe tu proyecto de manera clara y detallada</small>
+                    <small class="text-danger d-block" id="descripcionError"></small>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="lenguaje">Lenguajes de Programación <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="lenguaje" name="lenguaje"
+                           placeholder="Ej: C#, JavaScript, HTML" required>
+                    <small class="text-muted">Separa múltiples lenguajes con comas</small>
+                    <small class="text-danger d-block" id="lenguajeError"></small>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="repositorioUrl">URL del Repositorio <span class="text-danger">*</span></label>
+                    <input type="url" class="form-control" id="repositorioUrl" name="repositorioUrl"
+                           placeholder="https://github.com/usuario/proyecto" required>
+                    <small class="text-muted">GitHub, GitLab, Bitbucket, etc.</small>
+                    <small class="text-danger d-block" id="repositorioUrlError"></small>
+                </div>
+
+                <div class="form-group mb-4">
+                    <label for="tipoTareaId">Categoría <span class="text-danger">*</span></label>
+                    @Html.DropDownListFor(
+                        model => model.TipoTareaId,
+                        (SelectList)ViewBag.TipoTareas,
+                        "Seleccione un tipo",
+                        new { @class = "form-control", @name = "tipoTareaId", id = "tipoTareaId" }
+                    )
+                    <!--<select class="form-control" id="tipoTareaId" name="tipoTareaId" required>
+        <option value="">Selecciona una categoría</option>
+        <option value="consola">Aplicación de Consola</option>
+        <option value="web">Aplicación Web</option>
+        <option value="api">API REST</option>
+        <option value="mobile">Aplicación Móvil</option>
+        <option value="desktop">Aplicación de Escritorio</option>
+        <option value="otros">Otros</option>
+    </select>-->
+                    <small class="text-danger" id="tipoTareaIdError"></small>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <button type="submit" class="btn btn-primary" id="submitBtn">
+                        <span id="submitText">Guardar Cambios</span>
+                        <span id="submitSpinner" class="spinner-border spinner-border-sm ms-2 d-none"></span>
+                    </button>
+                    <a href="@Url.Action("Index", "Tarea")" class="btn btn-outline-secondary">
+                        Cancelar
+                    </a>
+                </div>
+            </form>
+            <!--</div>
+            </div>-->
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            const taskId = '@ViewContext.RouteData.Values["id"]';
+
+            loadTaskData();
+
+            function loadTaskData() {
+                $.ajax({
+                    url: '@Url.Action("ObtTarea", "Tarea")/' + taskId,
+                    type: 'GET',
+                    success: function(task) {
+                        if (!task.IsCurrentUserOwner) {
+                            showMessage('No tienes permisos para editar esta tarea', 'danger');
+                            setTimeout(function() {
+                                window.location.href = '@Url.Action("Index", "Tarea")';
+                            }, 2000);
+                            return;
+                        }
+
+                        populateForm(task);
+                        $('#loadingForm').addClass('d-none');
+                        $('#editarTareaForm').removeClass('d-none');
+                    },
+                    error: function(xhr) {
+                        if (xhr.status === 404) {
+                            showMessage('Tarea no encontrada', 'danger');
+                        } else {
+                            showMessage('Error al cargar la tarea', 'danger');
+                        }
+                        setTimeout(function() {
+                            window.location.href = '@Url.Action("Index", "Tarea")';
+                        }, 2000);
+                    }
+                });
+            }
+
+            function populateForm(task) {
+                console.log(task);
+                $('#tareaId').val(task.TareaId);
+                $('#titulo').val(task.Titulo);
+                $('#descripcion').val(task.Descripcion);
+                $('#repositorioUrl').val(task.RepositorioURL);
+                $('#tipoTareaId').val(task.TipoTareaId);
+
+                // Manejar lenguajes
+                if (task.Languaje) {
+                    if (Array.isArray(task.Languaje)) {
+                        $('#lenguaje').val(task.Languaje.join(', '));
+                    } else {
+                        $('#lenguaje').val(task.Languaje);
+                    }
+                }
+            }
+
+            function validateForm() {
+                let isValid = true;
+                $('.text-danger').text('');
+
+                if ($('#titulo').val().trim() === '') {
+                    $('#tituloError').text('El título es obligatorio');
+                    isValid = false;
+                }
+
+                if ($('#descripcion').val().trim() === '') {
+                    $('#descripcionError').text('La descripción es obligatoria');
+                    isValid = false;
+                }
+
+                if ($('#lenguaje').val().trim() === '') {
+                    $('#lenguajeError').text('Debes especificar al menos un lenguaje');
+                    isValid = false;
+                }
+
+                const url = $('#repositorioUrl').val().trim();
+                if (url === '') {
+                    $('#repositorioUrlError').text('La URL del repositorio es obligatoria');
+                    isValid = false;
+                } else if (!isValidUrl(url)) {
+                    $('#repositorioUrlError').text('Ingresa una URL válida');
+                    isValid = false;
+                }
+
+                if ($('#tipoTareaId').val() === '') {
+                    $('#tipoTareaIdError').text('Debes seleccionar una categoría');
+                    isValid = false;
+                }
+
+                return isValid;
+            }
+
+            function isValidUrl(string) {
+                try {
+                    new URL(string);
+                    return true;
+                } catch (_) {
+                    return false;
+                }
+            }
+
+            $('#editarTareaForm').on('submit', function(e) {
+                e.preventDefault();
+
+                if (!validateForm()) {
+                    showMessage('Por favor, completa todos los campos obligatorios correctamente', 'danger');
+                    return;
+                }
+
+                const formData = {
+                    Titulo: $('#titulo').val().trim(),
+                    Descripcion: $('#descripcion').val().trim(),
+                    Languaje: $('#lenguaje').val().trim().split(',').map(l => l.trim()),
+                    RepositorioUrl: $('#repositorioUrl').val().trim(),
+                    TipoTareaId: $('#tipoTareaId').val()
+                };
+
+                $('#submitBtn').prop('disabled', true);
+                $('#submitText').text('Guardando...');
+                $('#submitSpinner').removeClass('d-none');
+
+                $.ajax({
+                    url: '@Url.Action("UpdateTask", "Tarea")/' + taskId,
+                    type: 'PUT',
+                    contentType: 'application/json',
+                    data: JSON.stringify(formData),
+                    success: function(response) {
+                        showMessage('¡Tarea actualizada exitosamente!', 'success');
+
+                        setTimeout(function() {
+                            window.location.href = '@Url.Action("Detalle", "Tarea")/' + taskId;
+                        }, 1500);
+                    },
+                    error: function(xhr, status, error) {
+                        let errorMessage = 'Error al actualizar la tarea. Intenta nuevamente.';
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            errorMessage = xhr.responseJSON.message;
+                        }
+                        showMessage(errorMessage, 'danger');
+                        console.error('Error:', error);
+                    },
+                    complete: function() {
+                        $('#submitBtn').prop('disabled', false);
+                        $('#submitText').text('Guardar Cambios');
+                        $('#submitSpinner').addClass('d-none');
+                    }
+                });
+            });
+
+            function showMessage(message, type) {
+                const alertHtml = `
+                    <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                        ${message}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                `;
+                $('#messageContainer').html(alertHtml);
+
+                setTimeout(() => {
+                    $('.alert').fadeOut('slow', function() {
+                        $(this).remove();
+                    });
+                }, 5000);
+            }
+        });
+    </script>
+}

@@ -18,6 +18,11 @@ namespace Tarea_2_DanielGutierrezA
                 url: "{controller}/{action}/{id}",
                 defaults: new { controller = "Home", action = "Index", id = UrlParameter.Optional }
             );
+            routes.MapRoute(
+                name: "Tasks",
+                url: "Tarea/{action}/{id}",
+                defaults: new { controller = "Tarea", action = "Index", id = UrlParameter.Optional }
+            );
         }
     }
 }

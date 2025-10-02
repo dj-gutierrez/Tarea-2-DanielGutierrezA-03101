@@ -53,6 +53,7 @@ C:\Users\dguti\source\Uned\03101-Programacion_avanzada_en_web\Tarea#2-DanielGuti
 C:\Users\dguti\source\Uned\03101-Programacion_avanzada_en_web\Tarea#2-DanielGutierrezA\bin\Antlr3.Runtime.dll
 C:\Users\dguti\source\Uned\03101-Programacion_avanzada_en_web\Tarea#2-DanielGutierrezA\bin\EntityFramework.dll
 C:\Users\dguti\source\Uned\03101-Programacion_avanzada_en_web\Tarea#2-DanielGutierrezA\bin\EntityFramework.SqlServer.dll
+C:\Users\dguti\source\Uned\03101-Programacion_avanzada_en_web\Tarea#2-DanielGutierrezA\bin\IdGen.dll
 C:\Users\dguti\source\Uned\03101-Programacion_avanzada_en_web\Tarea#2-DanielGutierrezA\bin\Microsoft.AspNet.Identity.Core.dll
 C:\Users\dguti\source\Uned\03101-Programacion_avanzada_en_web\Tarea#2-DanielGutierrezA\bin\Microsoft.AspNet.Identity.EntityFramework.dll
 C:\Users\dguti\source\Uned\03101-Programacion_avanzada_en_web\Tarea#2-DanielGutierrezA\bin\Microsoft.AspNet.Identity.Owin.dll
@@ -77,6 +78,9 @@ C:\Users\dguti\source\Uned\03101-Programacion_avanzada_en_web\Tarea#2-DanielGuti
 C:\Users\dguti\source\Uned\03101-Programacion_avanzada_en_web\Tarea#2-DanielGutierrezA\bin\System.Web.WebPages.dll
 C:\Users\dguti\source\Uned\03101-Programacion_avanzada_en_web\Tarea#2-DanielGutierrezA\bin\System.Web.WebPages.Razor.dll
 C:\Users\dguti\source\Uned\03101-Programacion_avanzada_en_web\Tarea#2-DanielGutierrezA\bin\WebGrease.dll
+C:\Users\dguti\source\Uned\03101-Programacion_avanzada_en_web\Tarea#2-DanielGutierrezA\bin\EntityFramework.xml
+C:\Users\dguti\source\Uned\03101-Programacion_avanzada_en_web\Tarea#2-DanielGutierrezA\bin\EntityFramework.SqlServer.xml
+C:\Users\dguti\source\Uned\03101-Programacion_avanzada_en_web\Tarea#2-DanielGutierrezA\bin\IdGen.xml
 C:\Users\dguti\source\Uned\03101-Programacion_avanzada_en_web\Tarea#2-DanielGutierrezA\bin\System.Web.Helpers.xml
 C:\Users\dguti\source\Uned\03101-Programacion_avanzada_en_web\Tarea#2-DanielGutierrezA\bin\System.Web.Mvc.xml
 C:\Users\dguti\source\Uned\03101-Programacion_avanzada_en_web\Tarea#2-DanielGutierrezA\bin\System.Web.Optimization.xml
@@ -86,8 +90,6 @@ C:\Users\dguti\source\Uned\03101-Programacion_avanzada_en_web\Tarea#2-DanielGuti
 C:\Users\dguti\source\Uned\03101-Programacion_avanzada_en_web\Tarea#2-DanielGutierrezA\bin\System.Web.WebPages.Razor.xml
 C:\Users\dguti\source\Uned\03101-Programacion_avanzada_en_web\Tarea#2-DanielGutierrezA\bin\Newtonsoft.Json.xml
 C:\Users\dguti\source\Uned\03101-Programacion_avanzada_en_web\Tarea#2-DanielGutierrezA\bin\Antlr3.Runtime.pdb
-C:\Users\dguti\source\Uned\03101-Programacion_avanzada_en_web\Tarea#2-DanielGutierrezA\bin\EntityFramework.xml
-C:\Users\dguti\source\Uned\03101-Programacion_avanzada_en_web\Tarea#2-DanielGutierrezA\bin\EntityFramework.SqlServer.xml
 C:\Users\dguti\source\Uned\03101-Programacion_avanzada_en_web\Tarea#2-DanielGutierrezA\bin\Microsoft.AspNet.Identity.Core.xml
 C:\Users\dguti\source\Uned\03101-Programacion_avanzada_en_web\Tarea#2-DanielGutierrezA\bin\Microsoft.AspNet.Identity.Owin.xml
 C:\Users\dguti\source\Uned\03101-Programacion_avanzada_en_web\Tarea#2-DanielGutierrezA\bin\Microsoft.AspNet.Identity.EntityFramework.xml

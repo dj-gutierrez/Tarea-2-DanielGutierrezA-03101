@@ -4,6 +4,7 @@
     ViewBag.Title = "Detalles de la Tarea";
 }
 
+
 <div class="container mt-4">
     <div class="row">
         <div class="col-md-12">
@@ -78,7 +79,7 @@
     </div>
 </div>
 
-@section Scripts { 
+@section Scripts {
     <script>
         $(document).ready(function() {
             const taskId = '@ViewContext.RouteData.Values["id"]';
@@ -110,6 +111,8 @@
                 const ratingStars = getRatingStars(task.AverageRating || 0);
                 const lenguajes = getLenguajes(task);
                 const fecha = formatDate(task.FechaCreacion);
+
+                console.log(task);
 
                 let html = `
                     <div class="row">
@@ -146,7 +149,7 @@
                                     <p>${escapeHtml(lenguajes)}</p>
 
                                     <h5 class="mt-4">Repositorio</h5>
-                                    <a href="${escapeHtml(task.RepositorioUrl)}" target="_blank" class="btn btn-primary">
+                                    <a href="${escapeHtml(task.RepositorioURL)}" target="_blank" class="btn btn-primary">
                                         <i class="bi bi-github"></i> Ver en GitHub/GitLab
                                     </a>
                                 </div>
@@ -207,19 +210,19 @@
 
                 let html = '';
                 comments.forEach(function(comment) {
-                    const commentDate = formatDate(comment.CreatedAt);
-                    const stars = getRatingStars(comment.Score);
+                    const commentDate = formatDate(comment.FechaCreacion);
+                    const stars = getRatingStars(comment.Puntaje);
 
                     html += `
                         <div class="mb-3 pb-3 border-bottom">
                             <div class="d-flex justify-content-between align-items-start">
                                 <div>
-                                    <strong>${escapeHtml(comment.UserName)}</strong>
+                                    <strong>${escapeHtml(comment.UserNombre)}</strong>
                                     <div>${stars}</div>
                                 </div>
                                 <small class="text-muted">${commentDate}</small>
                             </div>
-                            <p class="mt-2 mb-0">${escapeHtml(comment.Comment) || '<em>Sin comentario</em>'}</p>
+                            <p class="mt-2 mb-0">${escapeHtml(comment.Comentario) || '<em>Sin comentario</em>'}</p>
                         </div>
                     `;
                 });
@@ -266,12 +269,12 @@
                 }
 
                 $.ajax({
-                    url: '@Url.Action("RateTask", "Tasks")',
+                    url: '@Url.Action("ReviewTarea", "Tarea")',
                     type: 'POST',
                     data: {
-                        taskId: taskId,
-                        score: rating,
-                        comment: comment
+                        ptareaId: taskId,
+                        pcalificacion: rating,
+                        pcomentario: comment
                     },
                     success: function(response) {
                         $('#ratingModal').modal('hide');
@@ -301,7 +304,7 @@
             $('#confirmDelete').on('click', function() {
                 $.ajax({
                     url: '@Url.Action("Eliminar", "Tarea")/' + taskId,
-                    type: 'DELETE',
+                    type: 'POST',
                     success: function() {
                         $('#deleteModal').modal('hide');
                         alert('Tarea eliminada exitosamente');
@@ -315,10 +318,10 @@
 
             // Funciones auxiliares
             function getLenguajes(task) {
-                if (task.Languaje && Array.isArray(task.Languaje) && task.Languaje.length > 0) {
-                    return task.Languaje.join(', ');
-                } else if (typeof task.Languaje === 'string' && task.Languaje.trim() !== '') {
-                    return task.Languaje;
+                if (task.Lenguaje && Array.isArray(task.Lenguaje) && task.Lenguaje.length > 0) {
+                    return task.Lenguaje.join(', ');
+                } else if (typeof task.Lenguaje === 'string' && task.Lenguaje.trim() !== '') {
+                    return task.Lenguaje;
                 }
                 return 'No especificado';
             }
@@ -384,14 +387,3 @@
         });
     </script>
 }
-
-<style>
-    .rating-star {
-        cursor: pointer;
-        transition: all 0.2s;
-    }
-
-        .rating-star:hover {
-            transform: scale(1.2);
-        }
-</style>

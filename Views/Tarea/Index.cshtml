@@ -2,6 +2,8 @@
 
 @{
     ViewBag.Title = "Lista de Tareas";
+    var userCookie = Request.Cookies["Usuario"];
+    var userName = userCookie != null ? userCookie.Value : "Invitado";
 }
 
 <div class="container mt-4">
@@ -25,32 +27,31 @@
             <div class="card">
                 <div class="card-body">
                     <div class="row">
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <input type="text" id="searchInput" class="form-control" placeholder="Buscar por título o descripción...">
                         </div>
                         <div class="col-md-3">
 
                             @Html.DropDownList(
                                 "TipTareaId",
-                                (SelectList)ViewBag.TipoTarea,
+                                (SelectList)ViewBag.listaTipoTareas,
                                 "Seleccione un tipo",
                                 new { @class = "form-control", @name = "categoryFilter", id = "categoryFilter" }
                             )
-                            <!--<select id="categoryFilter" class="form-control">
-        <option value="">Todas las categorías</option>
-        <option value="consola">Aplicación de Consola</option>
-        <option value="web">Aplicación Web</option>
-        <option value="api">API REST</option>
-        <option value="mobile">Aplicación Móvil</option>
-        <option value="desktop">Aplicación de Escritorio</option>
-        <option value="otros">Otros</option>
-    </select>-->
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-2">
+                            <select id="authorTask" class="form-control"> 
+                                <option value="">Todos los autores</option>
+                                <option value="my-task">Mi tareas</option>
+                                <option value="other-task">Tarea de Terceros</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
                             <select id="sortBy" class="form-control">
+                                <option value="" disabled selected>Ordenar por </option>
                                 <option value="recent">Más recientes</option>
                                 <option value="rating">Mejor calificadas</option>
-                                <option value="title">Por título</option>
+                                <option value="title">Por título</option> 
                             </select>
                         </div>
                         <div class="col-md-2">
@@ -88,12 +89,66 @@
 
 @section Scripts { 
     <script>
-        $(document).ready(function() {
+        $(document).ready(function () {
+            const STORAGE_KEY = 'filtroTarea_';
+            const AUTOSAVE_INTERVAL = 3000; // 3 segundos
+            let autosaveTimer;
+            //-------------------------------------------
             let allTasks = [];
             let filteredTasks = [];
             const itemsPerPage = 6;
             let currentPage = 1;
+            //-------------------------------------------
+            var currentUser = "@User.Identity.Name";
+            console.log(currentUser);
 
+            var userFromCookie = "@Request.Cookies["Usuario"].Value";
+
+            var user = userFromCookie != null ? userFromCookie : "Invitado";
+            console.log("Usuario en JS:", user );
+
+            // Cargar datos guardados al cargar la página
+            loadSavedData();
+            // Guardar datos en localStorage
+            function saveFormData() {
+                const formData = {
+                    userData: user,
+                    search: $('#searchInput').val(),
+                    category: $('#categoryFilter').val(),
+                    author: $('#authorTask').val(),
+                    sort: $('#sortBy').val(),
+                };
+
+                // Solo guardar si hay datos
+                if (formData.search
+                    || formData.category
+                    || formData.author
+                    || formData.sort) {
+                    localStorage.setItem(STORAGE_KEY + user, JSON.stringify(formData));
+                } else {
+                    localStorage.removeItem(STORAGE_KEY+user);
+                }
+            }
+
+            // Cargar datos guardados
+            function loadSavedData() {
+                const savedData = localStorage.getItem(STORAGE_KEY + user);
+                if (savedData) {
+                    try {
+                        const data = JSON.parse(savedData);
+                        if (data.userData = user) {
+                            $('#searchInput').val(data.search || '');
+                            $('#categoryFilter').val(data.category || '');
+                            $('#authorTask').val(data.author || '');
+                            $('#sortBy').val(data.sort || '');
+                        }
+
+                    } catch (e) {
+                        console.error('Error al cargar datos guardados:', e);
+                    }
+                }
+            }
+            //-------------------------------------------
             loadTasks();
 
             // Cargar tareas
@@ -115,17 +170,24 @@
             // Aplicar filtros
             function applyFilters() {
                 const searchTerm = $('#searchInput').val().toLowerCase();
-                const category   = $('#categoryFilter').val();
+                const category = $('#categoryFilter').val();
+                const author = $('#authorTask').val();
                 const sortBy     = $('#sortBy').val();
-
-                filteredTasks = allTasks.filter(function(task) {
+                filteredTasks = allTasks.filter(function (task) {
+                    //Coincidencia con el buscador en el titulo o descripcion
                     const matchesSearch = !searchTerm ||
                         (task.Titulo && task.Titulo.toLowerCase().includes(searchTerm)) ||
                         (task.Descripcion && task.Descripcion.toLowerCase().includes(searchTerm));
 
-                    const matchesCategory = !category || task.TipoTareaId === category;
-                    console.log(matchesCategory);
-                    return matchesSearch && matchesCategory;
+                    console.log(category === task.TipoTareaId);
+                    //Coincidencia con tipo de tarea
+                    const matchesCategory = !category || task.TipoTareaId === Number(category);
+                    //Coincidencia con el autor(Propio, tercero, todos)
+                    const matchesAuthor = !author
+                                         || (task.IsCurrentUserOwner && author === "my-task")
+                                         || (!task.IsCurrentUserOwner && author === "other-task");
+
+                    return matchesSearch && matchesCategory && matchesAuthor;
                 });
 
                 // Ordenar
@@ -133,12 +195,14 @@
                     filteredTasks.sort((a, b) => (b.AverageRating || 0) - (a.AverageRating || 0));
                 } else if (sortBy === 'title') {
                     filteredTasks.sort((a, b) => (a.Titulo || '').localeCompare(b.Titulo || ''));
-                } else {
+                }
+                else {
                     filteredTasks.sort((a, b) => new Date(b.FechaCreacion) - new Date(a.FechaCreacion));
                 }
 
                 currentPage = 1;
                 displayTasks();
+                saveFormData();
             }
 
             // Mostrar tareas con paginación
@@ -169,7 +233,6 @@
                 const ratingStars = getRatingStars(task.AverageRating || 0);
                 const lenguajes = getLenguajes(task);
                 const detailUrl = '@Url.Action("Detalle", "Tarea")/' + task.TareaId;
-                console.log(task);
                 return `
                     <div class="col-md-4 mb-4">
                         <div class="card h-100 shadow-sm">
@@ -268,10 +331,11 @@
 
             // Funciones auxiliares
             function getLenguajes(task) {
-                if (task.Languaje && Array.isArray(task.Languaje) && task.Languaje.length > 0) {
-                    return task.Languaje.join(', ');
-                } else if (typeof task.Languaje === 'string' && task.Languaje.trim() !== '') {
-                    return task.Languaje;
+
+                if (task.Lenguaje && Array.isArray(task.Lenguaje) && task.Lenguaje.length > 0) {
+                    return task.Lenguaje.join(', ');
+                } else if (typeof task.Lenguaje === 'string' && task.Lenguaje.trim() !== '') {
+                    return task.Lenguaje;
                 }
                 return 'No especificado';
             }

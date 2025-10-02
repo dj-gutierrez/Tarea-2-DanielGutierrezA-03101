@@ -7,14 +7,7 @@
 
 <div class="container mt-4">
     <div class="row">
-        <div class="col-md-8 offset-md-2">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2>Editar Tarea de Programación</h2>
-                <a href="@Url.Action("Index", "Tarea")" class="btn btn-secondary">
-                    <i class="bi bi-arrow-left"></i> Cancelar
-                </a>
-            </div>
-
+        <div class="col-md-8 offset-md-2">  
             <div id="messageContainer"></div>
 
             <!--<div class="card shadow">
@@ -61,19 +54,10 @@
                     <label for="tipoTareaId">Categoría <span class="text-danger">*</span></label>
                     @Html.DropDownListFor(
                         model => model.TipoTareaId,
-                        (SelectList)ViewBag.TipoTareas,
+                        (SelectList)ViewBag.listaTipoTareas,
                         "Seleccione un tipo",
                         new { @class = "form-control", @name = "tipoTareaId", id = "tipoTareaId" }
-                    )
-                    <!--<select class="form-control" id="tipoTareaId" name="tipoTareaId" required>
-        <option value="">Selecciona una categoría</option>
-        <option value="consola">Aplicación de Consola</option>
-        <option value="web">Aplicación Web</option>
-        <option value="api">API REST</option>
-        <option value="mobile">Aplicación Móvil</option>
-        <option value="desktop">Aplicación de Escritorio</option>
-        <option value="otros">Otros</option>
-    </select>-->
+                    ) 
                     <small class="text-danger" id="tipoTareaIdError"></small>
                 </div>
 
@@ -97,7 +81,7 @@
     <script>
         $(document).ready(function() {
             const taskId = '@ViewContext.RouteData.Values["id"]';
-
+            console.log(taskId);
             loadTaskData();
 
             function loadTaskData() {
@@ -139,11 +123,11 @@
                 $('#tipoTareaId').val(task.TipoTareaId);
 
                 // Manejar lenguajes
-                if (task.Languaje) {
-                    if (Array.isArray(task.Languaje)) {
-                        $('#lenguaje').val(task.Languaje.join(', '));
+                if (task.Lenguaje) {
+                    if (Array.isArray(task.Lenguaje)) {
+                        $('#lenguaje').val(task.Lenguaje.join(', '));
                     } else {
-                        $('#lenguaje').val(task.Languaje);
+                        $('#lenguaje').val(task.Lenguaje);
                     }
                 }
             }
@@ -204,8 +188,8 @@
                 const formData = {
                     Titulo: $('#titulo').val().trim(),
                     Descripcion: $('#descripcion').val().trim(),
-                    Languaje: $('#lenguaje').val().trim().split(',').map(l => l.trim()),
                     RepositorioUrl: $('#repositorioUrl').val().trim(),
+                    Lenguaje: $('#lenguaje').val().trim().split(',').map(l => l.trim()),
                     TipoTareaId: $('#tipoTareaId').val()
                 };
 
@@ -214,8 +198,8 @@
                 $('#submitSpinner').removeClass('d-none');
 
                 $.ajax({
-                    url: '@Url.Action("UpdateTask", "Tarea")/' + taskId,
-                    type: 'PUT',
+                    url: '@Url.Action("Editar", "Tarea")',// + taskId ,
+                    type: 'POST',
                     contentType: 'application/json',
                     data: JSON.stringify(formData),
                     success: function(response) {

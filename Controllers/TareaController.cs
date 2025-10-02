@@ -1,4 +1,5 @@
 ﻿
+using IdGen;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -23,14 +24,41 @@ namespace Tarea_2_DanielGutierrezA.Controllers
                 return Server.MapPath("~/App_Data/tareas.json");
             }
         }
+
+        // Instancia del generador de IDs
+        private static readonly IdGenerator Secuencias = new IdGenerator(0);
         private SelectList _tipoTarea;
         //private readonly string jsonFilePath;
         public TareaController()
         { 
             // Ruta del archivo JSON donde se guardarán las tareas
+            // Ruta del archivo JSON donde se guardarán las tareas
             //jsonFilePath = HttpContext.Server.MapPath("~/App_Data/tarea.json");
             //ExisteOCrearJsonFile();
         }
+        public void SetCookie()
+        {
+            // Crear la cookie
+            HttpCookie miCookie = new HttpCookie("Usuario");
+            miCookie.Value = GetCurrentUserName(); // valor que quieres guardar
+            miCookie.Expires = DateTime.Now.AddMinutes(30); // tiempo de vida (ejemplo 30 min)
+
+            // Agregar la cookie a la respuesta
+            Response.Cookies.Add(miCookie);  
+        }
+        public void GetCookie()
+        {
+            string usuario = "";
+
+            HttpCookie miCookie = Request.Cookies["Usuario"];
+            if (miCookie != null)
+            {
+                usuario = miCookie.Value;
+            }
+
+            ViewBag.Usuario = usuario;
+        }
+
         protected override void OnActionExecuting(ActionExecutingContext filterContext)
         {
             base.OnActionExecuting(filterContext);
@@ -38,13 +66,14 @@ namespace Tarea_2_DanielGutierrezA.Controllers
 
             List<TipoTarea> tipos = DataTipoTarea.ObtTipoTareas; 
             Session["SessionTipoTarea"] = tipos;
-            ViewData["TipoTarea"] = new SelectList(tipos, "TipTareaId", "Nombre");
+            SetCookie();
         }
         // GET: Tarea
         public ActionResult Index()
         {
+            GetCookie();
             List<TipoTarea> tipos = Session["SessionTipoTarea"] as List<TipoTarea>;
-            ViewData["TipoTarea"] = new SelectList(tipos, "TipTareaId", "Nombre");
+            ViewData["listaTipoTareas"] = new SelectList(tipos, "TipTareaId", "Nombre");
             return View();
         }
 
@@ -58,7 +87,9 @@ namespace Tarea_2_DanielGutierrezA.Controllers
         public ActionResult Crear()
         {
             //List<TipoTarea> tipos = DataTipoTarea.ObtTipoTareas; 
-            //ViewData["TipoTarea"] = new SelectList(tipos, "TipTareaId", "Nombre"); ;
+            //ViewData["TipoTarea"] = new SelectList(tipos, "TipTareaId", "Nombre"); 
+
+            configurarLista();
             return View();
         }
 
@@ -77,7 +108,7 @@ namespace Tarea_2_DanielGutierrezA.Controllers
 
                 var nuevaTarea = new Tarea
                 {
-                    TareaId = 0,//Guid.NewGuid().ToString(),
+                    TareaId = (int)Secuencias.CreateId(),
                     Titulo = modelo.Titulo,
                     Descripcion = modelo.Descripcion,
                     Lenguaje = modelo.Lenguaje,
@@ -106,11 +137,12 @@ namespace Tarea_2_DanielGutierrezA.Controllers
 
             //List<TipoTarea> tipos = Session["SessionTipoTarea"] as List<TipoTarea>;
             //ViewData["TipoTarea"] = new SelectList(tipos, "TipTareaId", "Nombre");
+            configurarLista();
             return View();
         }
 
         // POST: Tarea/Edit/5
-        [HttpPut]
+        [HttpPost]
         public JsonResult Editar(int id, TareaViewModel model)
         {
             try
@@ -150,7 +182,7 @@ namespace Tarea_2_DanielGutierrezA.Controllers
         }
 
         // DELETE: Eliminar tarea
-        [HttpDelete]
+        [HttpPost]
         public JsonResult Eliminar(int id)
         {
             try
@@ -182,8 +214,69 @@ namespace Tarea_2_DanielGutierrezA.Controllers
                 return Json(new { success = false, message = "Error al eliminar la tarea: " + ex.Message });
             }
         }
-       
-        
+
+        // POST: Calificar tarea
+        [HttpPost]
+        public JsonResult ReviewTarea(int ptareaId, int pcalificacion, string pcomentario)
+        {
+            try
+            {
+                if (pcalificacion < 1 || pcalificacion > 5)
+                {
+                    return Json(new { success = false, message = "La calificación debe estar entre 1 y 5" });
+                }
+
+                var tareas = cargarTarea();
+                var tarea = tareas.FirstOrDefault(t => t.TareaId == ptareaId);
+
+                if (tarea == null)
+                {
+                    Response.StatusCode = 404;
+                    return Json(new { success = false, message = "Tarea no encontrada" });
+                }
+
+                var userId = User.Identity.Name;
+
+                // Verificar que el usuario no esté calificando su propia tarea
+                if (tarea.AutorId == userId)
+                {
+                    return Json(new { success = false, message = "No puedes calificar tu propia tarea" });
+                }
+
+                // Verificar si el usuario ya calificó esta tarea
+                var existingRating = tarea.TareaReviews.FirstOrDefault(r => r.UserId == userId);
+                if (existingRating != null)
+                {
+                    // Actualizar calificación existente
+                    existingRating.Puntaje = pcalificacion;
+                    existingRating.Comentario = pcomentario;
+                    existingRating.FechaCreacion = DateTime.Now;
+                }
+                else
+                {
+                    // Crear nueva calificación
+                    tarea.TareaReviews.Add(new TareaReview
+                    {
+                        UserId        = userId,
+                        UserNombre    = GetCurrentUserName(),
+                        Puntaje       = pcalificacion,
+                        Comentario    = pcomentario,
+                        FechaCreacion = DateTime.Now
+                    });
+                }
+
+                guardarTareas(tareas);
+
+                var averageRating = tarea.TareaReviews.Average(r => r.Puntaje);
+                return Json(new { success = true, message = "Calificación registrada exitosamente", averageRating });
+            }
+            catch (Exception ex)
+            {
+                Response.StatusCode = 500;
+                return Json(new { success = false, message = "Error al calificar la tarea: " + ex.Message });
+            }
+        }
+
         // GET: Obtener todas las tareas
         [HttpGet]
         [AllowAnonymous]
@@ -300,7 +393,10 @@ namespace Tarea_2_DanielGutierrezA.Controllers
             var json = JsonConvert.SerializeObject(tarea, Formatting.Indented);
             System.IO.File.WriteAllText(JsonFilePath, json);
         }
-
+        private void configurarLista() {
+            List<TipoTarea> tipos = Session["SessionTipoTarea"] as List<TipoTarea>;
+            ViewData["listaTipoTareas"] = new SelectList(tipos, "TipTareaId", "Nombre");
+        }
         private string GetCurrentUserName()
         {
             // Aquí deberías obtener el nombre del usuario desde tu sistema de autenticación

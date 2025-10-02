@@ -5,7 +5,7 @@
     "Descripcion": "Prueba tarea con .net framework",
     "RepositorioURL": "https://localhost:44306/Tarea/RegistrarTarea",
     "Lenguaje": null,
-    "TipoTareaId": "1",
+    "TipoTareaId": 1,
     "AutorId": "",
     "AutorNombre": "",
     "FechaCreacion": "2025-09-30T19:30:21.9395426-06:00",
@@ -18,12 +18,27 @@
     "Descripcion": "Prueba",
     "RepositorioURL": "https://localhost:44306/Tarea/RegistrarTarea",
     "Lenguaje": null,
-    "TipoTareaId": "1",
+    "TipoTareaId": 1,
     "AutorId": "",
     "AutorNombre": "",
     "FechaCreacion": "2025-10-01T20:00:13.948672-06:00",
     "FechaActualizacion": null,
-    "TareaReviews": []
+    "TareaReviews": [
+      {
+        "UserId": "kenihiv868@rograc.com",
+        "UserNombre": "kenihiv868@rograc.com",
+        "Puntaje": 5,
+        "Comentario": "Excelente trabajo",
+        "FechaCreacion": "2025-10-02T13:54:29.3460458-06:00"
+      },
+      {
+        "UserId": "dgutierrez@prueba.com",
+        "UserNombre": "dgutierrez@prueba.com",
+        "Puntaje": 3,
+        "Comentario": "Falta documentación, no obstante la aplicación funciona",
+        "FechaCreacion": "2025-10-02T14:01:33.7985188-06:00"
+      }
+    ]
   },
   {
     "TareaId": 3,
@@ -31,10 +46,45 @@
     "Descripcion": "asdsadasdasdasd",
     "RepositorioURL": "https://localhost:44306/Tarea/crear",
     "Lenguaje": null,
-    "TipoTareaId": "2",
+    "TipoTareaId": 2,
     "AutorId": "",
     "AutorNombre": "",
     "FechaCreacion": "2025-09-01T20:51:17.1718271-06:00",
+    "FechaActualizacion": null,
+    "TareaReviews": []
+  },
+  {
+    "TareaId": 4,
+    "Titulo": "Tarea React",
+    "Descripcion": "Descripcion React",
+    "RepositorioURL": "https://localhost:44306/Tarea/crear",
+    "Lenguaje": [
+      "C#",
+      "React",
+      "node.js"
+    ],
+    "TipoTareaId": 2,
+    "AutorId": "kenihiv868@rograc.com",
+    "AutorNombre": "kenihiv868@rograc.com",
+    "FechaCreacion": "2025-10-02T08:33:51.7020716-06:00",
+    "FechaActualizacion": "2025-10-02T09:17:36.7064049-06:00",
+    "TareaReviews": []
+  },
+  {
+    "TareaId": 0,
+    "Titulo": "Gestor de notas personales",
+    "Descripcion": "Aplicación sencilla que permite crear, editar y eliminar notas personales con almacenamiento básico.",
+    "RepositorioURL": "https://github.com/usuario-demo/gestor-notas",
+    "Lenguaje": [
+      "Python",
+      "JavaScript",
+      "HTML",
+      "CSS"
+    ],
+    "TipoTareaId": 2,
+    "AutorId": "kenihiv868@rograc.com",
+    "AutorNombre": "kenihiv868@rograc.com",
+    "FechaCreacion": "2025-10-02T10:19:52.3082856-06:00",
     "FechaActualizacion": null,
     "TareaReviews": []
   }

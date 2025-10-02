@@ -26,11 +26,11 @@
                 </div>
 
                 <div class="form-group mb-3">
-                    <label for="languaje">Lenguajes de Programación <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" id="languaje" name="languaje"
+                    <label for="lenguaje">Lenguajes de Programación <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="lenguaje" name="lenguaje"
                            placeholder="Ej: C#, JavaScript, HTML">
                     <small class="text-muted">Separa múltiples lenguajes con comas</small>
-                    <small class="text-danger d-block" id="languajeError"></small>
+                    <small class="text-danger d-block" id="lenguajeError"></small>
                 </div>
 
                 <div class="form-group mb-3">
@@ -44,7 +44,7 @@
                     <label for="tipoTareaId">Categoría <span class="text-danger">*</span></label>
                     @Html.DropDownListFor(
                         model => model.TipoTareaId,
-                        (SelectList)ViewBag.TipoTareas,
+                        (SelectList)ViewBag.listaTipoTareas,
                         "Seleccione un tipo",
                         new { @class = "form-control", @name = "tipoTareaId", id = "tipoTareaId" }
                     )
@@ -57,7 +57,12 @@
                         <span id="submitText">Registrar Tarea</span>
                         <span id="submitSpinner" class="spinner-border spinner-border-sm ms-2 d-none"></span>
                     </button>
-                    <button type="button" class="btn btn-secondary" id="clearBtn">Limpiar Formulario</button>
+                    <div>
+                        <a href="@Url.Action("Index", "Tarea")" class="btn btn-outline-secondary">
+                            Cancelar
+                        </a>
+                        <button type="button" class="btn btn-secondary" id="clearBtn">Limpiar Formulario</button>
+                    </div>
                 </div>
             </form>
         </div>
@@ -86,7 +91,7 @@
                     titulo: $('#titulo').val(),
                     descripcion: $('#descripcion').val(),
                     repositorioUrl: $('#repositorioUrl').val(),
-                    languaje: $('#languaje').val(),
+                    lenguaje: $('#lenguaje').val(),
                     tipotareaId: $('#tipoTareaId').val(),
                     timestamp: new Date().toISOString()
                 };
@@ -106,7 +111,7 @@
                         $('#titulo').val(data.titulo || '');
                         $('#descripcion').val(data.descripcion || '');
                         $('#repositorioUrl').val(data.repositorioUrl || '');
-                        $('#languaje').val(data.languaje || '');
+                        $('#lenguaje').val(data.lenguaje || '');
                         $('#tipoTareaId').val(data.tipotareaId || '');
 
                         showMessage('Se recuperaron datos guardados previamente', 'info');
@@ -139,8 +144,8 @@
                 }
 
                 // Validar lenguajes
-                if ($('#languaje').val().trim() === '') {
-                    $('#languajeError').text('Debes especificar al menos un lenguaje');
+                if ($('#lenguaje').val().trim() === '') {
+                    $('#lenguajeError').text('Debes especificar al menos un lenguaje');
                     isValid = false;
                 }
 
@@ -186,7 +191,7 @@
                     Titulo: $('#titulo').val().trim(),
                     Descripcion: $('#descripcion').val().trim(),
                     RepositorioUrl: $('#repositorioUrl').val().trim(),
-                    Languaje: $('#languaje').val().trim().split(',').map(l => l.trim()),
+                    Lenguaje: $('#lenguaje').val().trim().split(',').map(l => l.trim()),
                     TipoTareaId: $('#tipoTareaId').val()
                 };
 

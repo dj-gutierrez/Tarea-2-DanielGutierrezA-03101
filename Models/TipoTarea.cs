@@ -16,45 +16,46 @@ namespace Tarea_2_DanielGutierrezA.Models
 
     public class DataTipoTarea
     {
-        private static List<TipoTarea> _tipos = new List<TipoTarea>();
-        static DataTipoTarea()
-        {
-            InicializarTipoTarea();
-        } 
+        // Almacenamiento temporal en memoria (por aplicación)
+        private const string APP_KEY = "TipoTareas";
 
-        public static List<TipoTarea> ObtTipoTareas
+        /// <summary>
+        /// Devuelve la lista de tipos de tarea.
+        /// Si no existe en memoria, la inicializa.
+        /// </summary>
+        public static List<TipoTarea> ObtenerTipos()
         {
-            get
+            if (HttpContext.Current.Application[APP_KEY] == null)
             {
-                if (HttpContext.Current.Application["TipoTareas"] == null)
-                {
-                    _tipos = ObtTipoTareaInicial();
-                    HttpContext.Current.Application["TipoTareas"] = _tipos;
-                }
-                return (List<TipoTarea>)HttpContext.Current.Application["TipoTareas"];
+                var tipos = ObtenerTiposIniciales();
+                HttpContext.Current.Application[APP_KEY] = tipos;
             }
+
+            return (List<TipoTarea>)HttpContext.Current.Application[APP_KEY];
         }
+
+        /// <summary>
+        /// Obtiene el nombre de un tipo de tarea a partir de su ID.
+        /// </summary>
         public static string ObtenerNombrePorId(int id)
         {
-            var tipo = ObtTipoTareas.FirstOrDefault(t => t.TipTareaId == id);
+            var tipos = ObtenerTipos();
+            var tipo = tipos.FirstOrDefault(t => t.TipTareaId == id);
             return tipo != null ? tipo.Nombre : "No encontrado";
         }
-        private static void InicializarTipoTarea()
-        {
-            if (HttpContext.Current.Application["Products"] == null)
-            {
-                HttpContext.Current.Application["Products"] = ObtTipoTareaInicial();
-            }
-        }
-        private static List<TipoTarea> ObtTipoTareaInicial()
+
+        /// <summary>
+        /// Inicializa la lista de tipos de tarea por defecto.
+        /// </summary>
+        private static List<TipoTarea> ObtenerTiposIniciales()
         {
             return new List<TipoTarea>
             {
                 new TipoTarea { TipTareaId = 1, Nombre = "Consola" },
-                new TipoTarea { TipTareaId = 2, Nombre = "Web"},
+                new TipoTarea { TipTareaId = 2, Nombre = "Web" },
                 new TipoTarea { TipTareaId = 3, Nombre = "API" },
                 new TipoTarea { TipTareaId = 4, Nombre = "Móvil / App nativa" },
             };
-        } 
+        }
     }
 }

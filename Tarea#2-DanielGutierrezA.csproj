@@ -186,6 +186,7 @@
     <Compile Include="Models\ViewModel\ManageViewModels.cs" />
     <Compile Include="Models\ViewModel\TareaViewModel.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Repository\TareaDB.cs" />
     <Compile Include="Startup.cs" />
   </ItemGroup>
   <ItemGroup>

@@ -86,7 +86,7 @@
             const taskId = '@ViewContext.RouteData.Values["id"]';
             let currentTask = null;
             let selectedRating = 0;
-
+            console.log(taskId);
             loadTaskDetails();
 
             function loadTaskDetails() {
@@ -97,7 +97,8 @@
                         currentTask = task;
                         displayTaskDetails(task);
                     },
-                    error: function(xhr) {
+                    error: function (xhr) {
+                        console.log(xhr);
                         if (xhr.status === 404) {
                             $('#taskDetails').html('<div class="alert alert-warning">Tarea no encontrada</div>');
                         } else {

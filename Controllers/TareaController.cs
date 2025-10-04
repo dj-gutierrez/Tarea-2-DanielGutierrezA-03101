@@ -6,35 +6,27 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Web;
 using System.Web.Mvc;
 using System.Web.Services.Description;
 using Tarea_2_DanielGutierrezA.Models;
 using Tarea_2_DanielGutierrezA.Models.ViewModel;
+using Tarea_2_DanielGutierrezA.Repository;
 
 namespace Tarea_2_DanielGutierrezA.Controllers
 {
     public class TareaController : Controller
-    {
-        private string JsonFilePath
-        {
-            get
-            {
-                return Server.MapPath("~/App_Data/tareas.json");
-            }
-        }
+    { 
+        //Instancia para obtener las tareas del JSON
+        private readonly TareaDB _tareadb = new TareaDB();
 
         // Instancia del generador de IDs
         private static readonly IdGenerator Secuencias = new IdGenerator(0);
-        private SelectList _tipoTarea;
-        //private readonly string jsonFilePath;
+        private SelectList _tipoTarea; 
         public TareaController()
-        { 
-            // Ruta del archivo JSON donde se guardarán las tareas
-            // Ruta del archivo JSON donde se guardarán las tareas
-            //jsonFilePath = HttpContext.Server.MapPath("~/App_Data/tarea.json");
-            //ExisteOCrearJsonFile();
+        {  
         }
         public void SetCookie()
         {
@@ -62,9 +54,9 @@ namespace Tarea_2_DanielGutierrezA.Controllers
         protected override void OnActionExecuting(ActionExecutingContext filterContext)
         {
             base.OnActionExecuting(filterContext);
-            ExisteOCrearJsonFile();
+            //ExisteOCrearJsonFile();
 
-            List<TipoTarea> tipos = DataTipoTarea.ObtTipoTareas; 
+            List<TipoTarea> tipos = DataTipoTarea.ObtenerTipos(); 
             Session["SessionTipoTarea"] = tipos;
             SetCookie();
         }
@@ -104,7 +96,7 @@ namespace Tarea_2_DanielGutierrezA.Controllers
                     return Json(new { success = false, message = "Datos inválidos" });
                 }
 
-                var tarea = cargarTarea();
+                //var tarea = cargarTarea();
 
                 var nuevaTarea = new Tarea
                 {
@@ -120,8 +112,9 @@ namespace Tarea_2_DanielGutierrezA.Controllers
                     TareaReviews = new List<TareaReview>()
                 };
 
-                tarea.Add(nuevaTarea);
-                guardarTareas(tarea);
+                //tarea.Add(nuevaTarea);
+                //guardarTareas(tarea);
+                _tareadb.Agregar(nuevaTarea);
 
                 return Json(new { success = true, message = "Tarea registrada exitosamente", taskId = nuevaTarea.TareaId });
             }
@@ -147,8 +140,8 @@ namespace Tarea_2_DanielGutierrezA.Controllers
         {
             try
             {
-                var tareas = cargarTarea();
-                var tarea = tareas.FirstOrDefault(t => t.TareaId == id);
+                //var tareas = cargarTarea();
+                var tarea = _tareadb.ObtTareaId(id);// tareas.FirstOrDefault(t => t.TareaId == id);
 
                 if (tarea == null)
                 {
@@ -169,8 +162,8 @@ namespace Tarea_2_DanielGutierrezA.Controllers
                 tarea.RepositorioURL = model.RepositorioURL;
                 tarea.TipoTareaId = model.TipoTareaId;
                 tarea.FechaActualizacion = DateTime.Now;
-
-                guardarTareas(tareas);
+                _tareadb.Actualizar(tarea);
+                //guardarTareas(tareas);
 
                 return Json(new { success = true, message = "Tarea actualizada exitosamente" });
             }
@@ -187,8 +180,8 @@ namespace Tarea_2_DanielGutierrezA.Controllers
         {
             try
             {
-                var tareas = cargarTarea();
-                var tarea = tareas.FirstOrDefault(t => t.TareaId == id);
+                //var tareas = cargarTarea();
+                var tarea = _tareadb.ObtTareaId(id);//tareas.FirstOrDefault(t => t.TareaId == id);
 
                 if (tarea == null)
                 {
@@ -202,9 +195,9 @@ namespace Tarea_2_DanielGutierrezA.Controllers
                     Response.StatusCode = 403;
                     return Json(new { success = false, message = "No tienes permisos para eliminar esta tarea" });
                 }
-
-                tareas.Remove(tarea);
-                guardarTareas(tareas);
+                _tareadb.Eliminar(id);
+                //tareas.Remove(tarea);
+                //guardarTareas(tareas);
 
                 return Json(new { success = true, message = "Tarea eliminada exitosamente" });
             }
@@ -226,8 +219,8 @@ namespace Tarea_2_DanielGutierrezA.Controllers
                     return Json(new { success = false, message = "La calificación debe estar entre 1 y 5" });
                 }
 
-                var tareas = cargarTarea();
-                var tarea = tareas.FirstOrDefault(t => t.TareaId == ptareaId);
+                //var tareas = cargarTarea();
+                var tarea = _tareadb.ObtTareaId(ptareaId);//tareas.FirstOrDefault(t => t.TareaId == ptareaId);
 
                 if (tarea == null)
                 {
@@ -244,13 +237,13 @@ namespace Tarea_2_DanielGutierrezA.Controllers
                 }
 
                 // Verificar si el usuario ya calificó esta tarea
-                var existingRating = tarea.TareaReviews.FirstOrDefault(r => r.UserId == userId);
-                if (existingRating != null)
+                var existeReview = tarea.TareaReviews.FirstOrDefault(r => r.UserId == userId);
+                if (existeReview != null)
                 {
                     // Actualizar calificación existente
-                    existingRating.Puntaje = pcalificacion;
-                    existingRating.Comentario = pcomentario;
-                    existingRating.FechaCreacion = DateTime.Now;
+                    existeReview.Puntaje = pcalificacion;
+                    existeReview.Comentario = pcomentario;
+                    existeReview.FechaCreacion = DateTime.Now;
                 }
                 else
                 {
@@ -264,8 +257,8 @@ namespace Tarea_2_DanielGutierrezA.Controllers
                         FechaCreacion = DateTime.Now
                     });
                 }
-
-                guardarTareas(tareas);
+                _tareadb.Actualizar(tarea);
+                //guardarTareas(tareas);
 
                 var averageRating = tarea.TareaReviews.Average(r => r.Puntaje);
                 return Json(new { success = true, message = "Calificación registrada exitosamente", averageRating });
@@ -284,7 +277,7 @@ namespace Tarea_2_DanielGutierrezA.Controllers
         {
             try
             {
-                var tareas = cargarTarea();
+                var tareas = _tareadb.ObtlistTareas();// cargarTarea();
                 var currentUserId = User.Identity.IsAuthenticated ? User.Identity.Name : null; 
 
                 var listTarea = tareas.Select(t => new
@@ -319,8 +312,8 @@ namespace Tarea_2_DanielGutierrezA.Controllers
         {
             try
             {
-                var tareas = cargarTarea();
-                var tarea = tareas.FirstOrDefault(t => t.TareaId == id);
+                //var tareas = cargarTarea();
+                var tarea = _tareadb.ObtTareaId(id);//tareas.FirstOrDefault(t => t.TareaId == pid);
                 var tipTarea = DataTipoTarea.ObtenerNombrePorId(tarea.TipoTareaId);
 
                 if (tarea == null)
@@ -360,38 +353,6 @@ namespace Tarea_2_DanielGutierrezA.Controllers
                 Response.StatusCode = 500;
                 return Json(new { success = false, message = "Error: " + ex.Message }, JsonRequestBehavior.AllowGet);
             }
-        }
-        // Métodos auxiliares privados
-        private void ExisteOCrearJsonFile()
-        {
-            var directory = Path.GetDirectoryName(JsonFilePath);
-            if (!Directory.Exists(directory))
-            {
-                Directory.CreateDirectory(directory);
-            }
-
-            if (!System.IO.File.Exists(JsonFilePath))
-            {
-                System.IO.File.WriteAllText(JsonFilePath, "[]");
-            }
-        }
-        private List<Tarea> cargarTarea()
-        {
-            try
-            {
-                var json = System.IO.File.ReadAllText(JsonFilePath);
-                return JsonConvert.DeserializeObject<List<Tarea>>(json) ?? new List<Tarea>();
-            }
-            catch
-            {
-                return new List<Tarea>();
-            }
-        }
-
-        private void guardarTareas(List<Tarea> tarea)
-        {
-            var json = JsonConvert.SerializeObject(tarea, Formatting.Indented);
-            System.IO.File.WriteAllText(JsonFilePath, json);
         }
         private void configurarLista() {
             List<TipoTarea> tipos = Session["SessionTipoTarea"] as List<TipoTarea>;

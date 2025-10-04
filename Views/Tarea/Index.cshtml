@@ -106,7 +106,7 @@
             var userFromCookie = "@Request.Cookies["Usuario"].Value";
 
             var user = userFromCookie != null ? userFromCookie : "Invitado";
-            console.log("Usuario en JS:", user );
+            console.log("Usuario en JS:", user);
 
             // Cargar datos guardados al cargar la página
             loadSavedData();
@@ -127,7 +127,7 @@
                     || formData.sort) {
                     localStorage.setItem(STORAGE_KEY + user, JSON.stringify(formData));
                 } else {
-                    localStorage.removeItem(STORAGE_KEY+user);
+                    localStorage.removeItem(STORAGE_KEY + user);
                 }
             }
 
@@ -157,12 +157,12 @@
                 $.ajax({
                     url: '@Url.Action("ObtTareas", "Tarea")',
                     type: 'GET',
-                    success: function(tasks) {
+                    success: function (tasks) {
                         allTasks = tasks;
                         filteredTasks = tasks;
                         applyFilters();
                     },
-                    error: function() {
+                    error: function () {
                         $('#tasksList').html('<div class="alert alert-danger">Error al cargar las tareas</div>');
                     }
                 });
@@ -173,7 +173,7 @@
                 const searchTerm = $('#searchInput').val().toLowerCase();
                 const category = $('#categoryFilter').val();
                 const author = $('#authorTask').val();
-                const sortBy     = $('#sortBy').val();
+                const sortBy = $('#sortBy').val();
                 filteredTasks = allTasks.filter(function (task) {
                     //Coincidencia con el buscador en el titulo o descripcion
                     const matchesSearch = !searchTerm ||
@@ -185,8 +185,8 @@
                     const matchesCategory = !category || task.TipoTareaId === Number(category);
                     //Coincidencia con el autor(Propio, tercero, todos)
                     const matchesAuthor = !author
-                                         || (task.IsCurrentUserOwner && author === "my-task")
-                                         || (!task.IsCurrentUserOwner && author === "other-task");
+                        || (task.IsCurrentUserOwner && author === "my-task")
+                        || (!task.IsCurrentUserOwner && author === "other-task");
 
                     return matchesSearch && matchesCategory && matchesAuthor;
                 });
@@ -219,7 +219,7 @@
                 const tasksToShow = filteredTasks.slice(startIndex, endIndex);
 
                 let html = '<div class="row">';
-                tasksToShow.forEach(function(task) {
+                tasksToShow.forEach(function (task) {
                     html += createTaskCard(task);
                 });
                 html += '</div>';
@@ -234,6 +234,7 @@
                 const ratingStars = getRatingStars(task.AverageRating || 0);
                 const lenguajes = getLenguajes(task);
                 const detailUrl = '@Url.Action("Detalle", "Tarea")/' + task.TareaId;
+                console.log(task);
                 return `
                     <div class="col-md-4 mb-4">
                         <div class="card h-100 shadow-sm">

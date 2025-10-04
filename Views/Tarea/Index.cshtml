@@ -88,6 +88,7 @@
 </div>
 
 @section Scripts { 
+    <script src="~/Scripts/Util/metodoAux.js"></script>
     <script>
         $(document).ready(function () {
             const STORAGE_KEY = 'filtroTarea_';
@@ -327,51 +328,7 @@
                 if (e.key === 'Enter') {
                     applyFilters();
                 }
-            });
-
-            // Funciones auxiliares
-            function getLenguajes(task) {
-
-                if (task.Lenguaje && Array.isArray(task.Lenguaje) && task.Lenguaje.length > 0) {
-                    return task.Lenguaje.join(', ');
-                } else if (typeof task.Lenguaje === 'string' && task.Lenguaje.trim() !== '') {
-                    return task.Lenguaje;
-                }
-                return 'No especificado';
-            }
-
-            function getRatingStars(rating) {
-                let stars = '';
-                for (let i = 1; i <= 5; i++) {
-                    if (i <= rating) {
-                        stars += '<i class="bi bi-star-fill text-warning"></i>';
-                    } else if (i - 0.5 <= rating) {
-                        stars += '<i class="bi bi-star-half text-warning"></i>';
-                    } else {
-                        stars += '<i class="bi bi-star text-warning"></i>';
-                    }
-                }
-                return stars;
-            }
-
-            function truncateText(text, length) {
-                if (!text) return '';
-                if (text.length <= length) return text;
-                return text.substring(0, length) + '...';
-            }
-
-            function escapeHtml(text) {
-                if (text === null || text === undefined) return '';
-                text = String(text);
-                const map = {
-                    '&': '&amp;',
-                    '<': '&lt;',
-                    '>': '&gt;',
-                    '"': '&quot;',
-                    "'": '&#039;'
-                };
-                return text.replace(/[&<>"']/g, m => map[m]);
-            }
+            }); 
         });
     </script>
 }

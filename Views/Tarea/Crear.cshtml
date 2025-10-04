@@ -50,7 +50,7 @@
                     )
                     <!-- <select class="form-control" id="category" name="category" asp-items="ViewBag.TipoTarea" required>  </select>-->
                     <small class="text-danger" id="tipoTareaIdError"></small>
-                </div> 
+                </div>
 
                 <div class="d-flex justify-content-between">
                     <button type="submit" class="btn btn-primary" id="submitBtn">
@@ -66,10 +66,11 @@
                 </div>
             </form>
         </div>
-    </div> 
+    </div>
 </div>
 
-@section Scripts { 
+@section Scripts {
+    <script src="~/Scripts/Util/formulario.js"></script> 
     <script>
         $(document).ready(function() {
             const STORAGE_KEY = 'taskFormData';
@@ -87,32 +88,28 @@
 
             // Guardar datos en localStorage
             function saveFormData() {
-                const formData = {
-                    titulo: $('#titulo').val(),
-                    descripcion: $('#descripcion').val(),
-                    repositorioUrl: $('#repositorioUrl').val(),
-                    lenguaje: $('#lenguaje').val(),
-                    tipotareaId: $('#tipoTareaId').val(),
-                    timestamp: new Date().toISOString()
+                const taskModel = {
+                    TareaId: '',
+                    Titulo: $('#titulo').val(),
+                    Descripcion: $('#descripcion').val(),
+                    RepositorioURL: $('#repositorioUrl').val(),
+                    Lenguaje: $('#lenguaje').val(),
+                    TipoTareaId: $('#tipoTareaId').val(),
                 };
 
                 // Solo guardar si hay datos
-                if (formData.titulo || formData.descripcion) {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(formData));
+                if (taskModel.Titulo || taskModel.Descripcion) {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(taskModel));
                 }
             }
 
             // Cargar datos guardados
             function loadSavedData() {
-                const savedData = localStorage.getItem(STORAGE_KEY); 
+                const savedData = localStorage.getItem(STORAGE_KEY);
                 if (savedData) {
                     try {
-                        const data = JSON.parse(savedData);
-                        $('#titulo').val(data.titulo || '');
-                        $('#descripcion').val(data.descripcion || '');
-                        $('#repositorioUrl').val(data.repositorioUrl || '');
-                        $('#lenguaje').val(data.lenguaje || '');
-                        $('#tipoTareaId').val(data.tipotareaId || '');
+                        const task = JSON.parse(savedData);
+                        setformData(task);
 
                         showMessage('Se recuperaron datos guardados previamente', 'info');
                     } catch (e) {
@@ -124,58 +121,6 @@
             // Limpiar datos guardados
             function clearSavedData() {
                 localStorage.removeItem(STORAGE_KEY);
-            }
-
-            // Validación del formulario
-            function validateForm() {
-                let isValid = true;
-                $('.text-danger').text('');
-
-                // Validar título
-                if ($('#titulo').val().trim() === '') {
-                    $('#tituloError').text('El título es obligatorio');
-                    isValid = false;
-                }
-
-                // Validar descripción
-                if ($('#descripcion').val().trim() === '') {
-                    $('#descripcionError').text('La descripción es obligatoria');
-                    isValid = false;
-                }
-
-                // Validar lenguajes
-                if ($('#lenguaje').val().trim() === '') {
-                    $('#lenguajeError').text('Debes especificar al menos un lenguaje');
-                    isValid = false;
-                }
-
-                // Validar URL
-                const url = $('#repositorioUrl').val().trim();
-                if (url === '') {
-                    $('#repositorioUrlError').text('La URL del repositorio es obligatoria');
-                    isValid = false;
-                } else if (!isValidUrl(url)) {
-                    $('#repositorioUrlError').text('Ingresa una URL válida');
-                    isValid = false;
-                }
-
-                // Validar categoría
-                if ($('#tipotareaId').val() === '') {
-                    $('#tipotareaIdError').text('Debes seleccionar una categoría');
-                    isValid = false;
-                }
-
-                return isValid;
-            }
-
-            // Validar formato de URL
-            function isValidUrl(string) {
-                try {
-                    new URL(string);
-                    return true;
-                } catch (_) {
-                    return false;
-                }
             }
 
             // Envío del formulario
@@ -207,13 +152,17 @@
                     contentType: 'application/json',
                     data: JSON.stringify(formData),
                     success: function(response) {
-                        showMessage('¡Tarea registrada exitosamente!', 'success');
-                        clearSavedData();
-                        clearInterval(autosaveTimer);
 
-                        setTimeout(function() {
-                            window.location.href = '@Url.Action("Index", "Tarea")';
-                        }, 1500);
+                        if (response.success) {
+                            showMessage('¡Tarea registrada exitosamente!', 'success');
+                            clearSavedData();
+                            clearInterval(autosaveTimer);
+                            setTimeout(function () {
+                                window.location.href = '@Url.Action("Index", "Tarea")';
+                            }, 1500);
+                        } else {
+                            showMessage(response.message, 'danger');
+                        }
                     },
                     error: function(xhr, status, error) {
                         showMessage('Error al registrar la tarea. Intenta nuevamente.', 'danger');
@@ -235,24 +184,7 @@
                     clearSavedData();
                     showMessage('Formulario limpiado', 'info');
                 }
-            }); 
-
-            // Mostrar mensajes
-            function showMessage(message, type) {
-                const alertHtml = `
-                    <div class="alert alert-${type} alert-dismissible fade show" role="alert">
-                        ${message}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                `;
-                $('#messageContainer').html(alertHtml);
-
-                setTimeout(() => {
-                    $('.alert').fadeOut('slow', function() {
-                        $(this).remove();
-                    });
-                }, 5000);
-            }
+            });
         });
     </script>
 }

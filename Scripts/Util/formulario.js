@@ -1,4 +1,5 @@
-﻿// Validación del formulario
+﻿// ====================== Funciones auxiliares ======================
+// Validación del formulario
 function validateForm() {
     let isValid = true;
     $('.text-danger').text(''); 

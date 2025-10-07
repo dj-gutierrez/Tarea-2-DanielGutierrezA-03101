@@ -95,7 +95,8 @@ namespace Tarea_2_DanielGutierrezA.Repository
             tarea.Lenguaje       = ptareaActualizada.Lenguaje;
             tarea.RepositorioURL = ptareaActualizada.RepositorioURL;
             tarea.TipoTareaId    = ptareaActualizada.TipoTareaId;
-            tarea.FechaActualizacion = DateTime.Now; 
+            tarea.TareaReviews = ptareaActualizada.TareaReviews;
+            tarea.FechaActualizacion = DateTime.Now;
             GuardarListTareas(tareas);
             return true;
         }

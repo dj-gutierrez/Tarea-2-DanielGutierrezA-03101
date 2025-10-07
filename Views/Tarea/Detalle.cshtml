@@ -113,8 +113,9 @@
                 const ratingStars = getRatingStars(task.AverageRating || 0);
                 const lenguajes = getLenguajes(task);
                 const fecha = formatDate(task.FechaCreacion);
+                var IsCurrentUser = "@ViewBag.IsAuthenticated".toLowerCase() === "true";
 
-                console.log(task);
+                console.log(IsCurrentUser + ' - ' + task.IsCurrentUserOwner);
 
                 let html = `
                     <div class="row">
@@ -179,7 +180,7 @@
                                     <div class="fs-4 mb-2">${ratingStars}</div>
                                     <p class="text-muted">${task.RatingCount || 0} calificaciones</p>
 
-                                    ${!task.IsCurrentUserOwner ? `
+                                    ${!IsCurrentUser ? '<p></p>' : !task.IsCurrentUserOwner && IsCurrentUser ? `
                                         <button class="btn btn-success w-100" data-bs-toggle="modal" data-bs-target="#ratingModal">
                                             <i class="bi bi-star"></i> Calificar Tarea
                                         </button>

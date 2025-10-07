@@ -1,91 +1,116 @@
 [
   {
-    "TareaId": 1,
-    "Titulo": "Tarea #1",
-    "Descripcion": "Prueba tarea con .net framework",
-    "RepositorioURL": "https://localhost:44306/Tarea/RegistrarTarea",
-    "Lenguaje": null,
-    "TipoTareaId": 1,
-    "AutorId": "",
-    "AutorNombre": "",
-    "FechaCreacion": "2025-09-30T19:30:21.9395426-06:00",
-    "FechaActualizacion": null,
-    "TareaReviews": []
-  },
-  {
-    "TareaId": 2,
-    "Titulo": "Tarea # 2",
-    "Descripcion": "Prueba",
-    "RepositorioURL": "https://localhost:44306/Tarea/RegistrarTarea",
-    "Lenguaje": null,
-    "TipoTareaId": 1,
-    "AutorId": "",
-    "AutorNombre": "",
-    "FechaCreacion": "2025-10-01T20:00:13.948672-06:00",
+    "TareaId": -234881024,
+    "Titulo": "Calculadora de préstamos",
+    "Descripcion": "Herramienta que calcula cuotas de préstamos según monto, interés y plazo.",
+    "RepositorioURL": "https://github.com/usuario-demo/calculadora-prestamos",
+    "Lenguaje": [
+      "Java",
+      "JavaFX"
+    ],
+    "TipoTareaId": 4,
+    "AutorId": "8150b38f-d72a-401b-a42c-34ae9d009cc9",
+    "AutorNombre": "kenihiv868@rograc.com",
+    "FechaCreacion": "2025-08-10T20:06:27.7849814-06:00",
     "FechaActualizacion": null,
     "TareaReviews": [
       {
-        "UserId": "kenihiv868@rograc.com",
-        "UserNombre": "kenihiv868@rograc.com",
+        "UserId": "c9332678-4f64-4d73-bb69-75ba614c81a9",
+        "UserNombre": "dgutierrez@prueba.com",
         "Puntaje": 5,
-        "Comentario": "Excelente trabajo",
-        "FechaCreacion": "2025-10-02T13:54:29.3460458-06:00"
+        "Comentario": "Muy Buena la aplicación. Cumple con el objetivo.",
+        "FechaCreacion": "2025-10-06T20:18:34.2434863-06:00"
       },
       {
-        "UserId": "dgutierrez@prueba.com",
-        "UserNombre": "dgutierrez@prueba.com",
-        "Puntaje": 3,
-        "Comentario": "Falta documentación, no obstante la aplicación funciona",
-        "FechaCreacion": "2025-10-02T14:01:33.7985188-06:00"
+        "UserId": "d222asdasda",
+        "UserNombre": "CarlosM@prueba.com",
+        "Puntaje": 5,
+        "Comentario": "Muy buen trabajo",
+        "FechaCreacion": "2025-10-06T20:18:34.2434863-06:00"
+      },
+      {
+        "UserId": "d22addadasdasda",
+        "UserNombre": "MLopezK@prueba.com",
+        "Puntaje": 5,
+        "Comentario": "Excelente trabajo.",
+        "FechaCreacion": "2025-10-06T20:18:34.2434863-06:00"
       }
     ]
   },
   {
-    "TareaId": 3,
-    "Titulo": "Prueba 2",
-    "Descripcion": "asdsadasdasdasd",
-    "RepositorioURL": "https://localhost:44306/Tarea/crear",
-    "Lenguaje": null,
-    "TipoTareaId": 2,
-    "AutorId": "",
-    "AutorNombre": "",
-    "FechaCreacion": "2025-09-01T20:51:17.1718271-06:00",
+    "TareaId": 1077936128,
+    "Titulo": "API de gestión de tareas",
+    "Descripcion": "API REST para crear, actualizar y eliminar tareas de un proyecto",
+    "RepositorioURL": "https://github.com/usuario-demo/api-tareas",
+    "Lenguaje": [
+      "Node.js",
+      "Express",
+      "MongoDB"
+    ],
+    "TipoTareaId": 3,
+    "AutorId": "8150b38f-d72a-401b-a42c-34ae9d009cc9",
+    "AutorNombre": "kenihiv868@rograc.com",
+    "FechaCreacion": "2025-09-06T20:09:12.9610737-06:00",
     "FechaActualizacion": null,
-    "TareaReviews": []
+    "TareaReviews": [
+      {
+        "UserId": "c9332678-4f64-4d73-bb69-75ba614c81a9",
+        "UserNombre": "dgutierrez@prueba.com",
+        "Puntaje": 5,
+        "Comentario": "Muy Buena la aplicación. Cumple con el objetivo.",
+        "FechaCreacion": "2025-10-06T20:18:34.2434863-06:00"
+      },
+      {
+        "UserId": "d222asdasda",
+        "UserNombre": "CarlosM@prueba.com",
+        "Puntaje": 5,
+        "Comentario": "Interesante forma de actualizar y gestionar el proyecto. Y mas con las herramienta API REST",
+        "FechaCreacion": "2025-10-06T20:18:34.2434863-06:00"
+      },
+      {
+        "UserId": "d22addadasdasda",
+        "UserNombre": "MLopezK@prueba.com",
+        "Puntaje": 1,
+        "Comentario": "Las API no respondieron.",
+        "FechaCreacion": "2025-10-06T20:18:34.2434863-06:00"
+      }
+    ]
   },
   {
-    "TareaId": 4,
-    "Titulo": "Tarea React",
-    "Descripcion": "Descripcion React",
-    "RepositorioURL": "https://localhost:44306/Tarea/crear",
+    "TareaId": 293601280,
+    "Titulo": "Juego de adivinanza de números",
+    "Descripcion": "Juego interactivo donde el usuario debe adivinar un número aleatorio generado por el sistema.",
+    "RepositorioURL": "https://github.com/usuario-demo/juego-adivinanza",
     "Lenguaje": [
-      "C#",
-      "React",
-      "node.js"
+      "C#"
     ],
-    "TipoTareaId": 2,
-    "AutorId": "kenihiv868@rograc.com",
+    "TipoTareaId": 1,
+    "AutorId": "8150b38f-d72a-401b-a42c-34ae9d009cc9",
     "AutorNombre": "kenihiv868@rograc.com",
-    "FechaCreacion": "2025-10-02T08:33:51.7020716-06:00",
-    "FechaActualizacion": "2025-10-03T21:53:52.8255437-06:00",
-    "TareaReviews": []
-  },
-  {
-    "TareaId": 0,
-    "Titulo": "Gestor de notas personales",
-    "Descripcion": "Aplicación sencilla que permite crear, editar y eliminar notas personales con almacenamiento básico.",
-    "RepositorioURL": "https://github.com/usuario-demo/gestor-notas",
-    "Lenguaje": [
-      "Python",
-      "JavaScript",
-      "HTML",
-      "CSS"
-    ],
-    "TipoTareaId": 2,
-    "AutorId": "kenihiv868@rograc.com",
-    "AutorNombre": "kenihiv868@rograc.com",
-    "FechaCreacion": "2025-10-02T10:19:52.3082856-06:00",
-    "FechaActualizacion": "2025-10-03T20:25:40.7432377-06:00",
-    "TareaReviews": []
+    "FechaCreacion": "2025-10-01T20:10:00.9017402-06:00",
+    "FechaActualizacion": "2025-10-06T21:42:25.3455151-06:00",
+    "TareaReviews": [
+      {
+        "UserId": "c9332678-4f64-4d73-bb69-75ba614c81a9",
+        "UserNombre": "dgutierrez@prueba.com",
+        "Puntaje": 4,
+        "Comentario": "Muy bien",
+        "FechaCreacion": "2025-10-06T21:42:25.3455151-06:00"
+      },
+      {
+        "UserId": "d222asdasda",
+        "UserNombre": "CarlosM@prueba.com",
+        "Puntaje": 2,
+        "Comentario": "Presenta muchos bug.",
+        "FechaCreacion": "2025-10-06T20:18:34.2434863-06:00"
+      },
+      {
+        "UserId": "d22addadasdasda",
+        "UserNombre": "MLopezK@prueba.com",
+        "Puntaje": 3,
+        "Comentario": "Presenta bug, pero si lo arreglan todo bien. Gran aplicación",
+        "FechaCreacion": "2025-10-06T20:18:34.2434863-06:00"
+      }
+    ]
   }
 ]

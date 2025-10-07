@@ -1,0 +1,115 @@
+﻿
+
+@if (User.Identity.IsAuthenticated)
+{
+    <div class="card shadow-sm mb-4" id="recentlyViewedWidget">
+        <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+            <h6 class="mb-0">
+                <i class="bi bi-clock-history"></i> Visto Recientemente
+            </h6>
+            <button class="btn btn-sm btn-light" id="clearViewedWidget" title="Limpiar historial">
+                <i class="bi bi-trash"></i>
+            </button>
+        </div>
+        <div class="card-body p-0">
+            <div id="recentlyViewedList">
+                <div class="text-center py-3">
+                    <div class="spinner-border spinner-border-sm"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="~/Scripts/Util/metodoAux.js"></script>
+    <script>
+        $(document).ready(function() {
+            loadRecentlyViewed();
+
+            function loadRecentlyViewed() {
+                $.ajax({
+                    url: '@Url.Action("ObtTareaReciente", "Tarea")',
+                    type: 'GET',
+                    success: function (viewed) {
+                        console.log(viewed);
+                        displayRecentlyViewed(viewed);
+                    },
+                    error: function() {
+                        $('#recentlyViewedList').html(
+                            '<div class="text-center text-muted py-3">Error al cargar</div>'
+                        );
+                    }
+                });
+            }
+
+            function displayRecentlyViewed(viewed) {
+                if (viewed.length === 0) {
+                    $('#recentlyViewedList').html(
+                        '<div class="text-center text-muted py-3">Sin tareas vistas</div>'
+                    );
+                    return;
+                }
+
+                let html = '<div class="list-group list-group-flush">';
+                viewed.forEach(function(item) {
+                    const url = '@Url.Action("Detalle", "Tarea")/' + item.TareaId;
+                    const timeAgo = getTimeAgo(parseNetDate(item.Fecha_Vista));
+
+
+                    html += `
+                        <a href="${url}" class="list-group-item list-group-item-action">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-bold">${escapeHtml(item.Titulo)}</div>
+                                    <small class="text-muted">${timeAgo}</small>
+                                </div>
+                                <i class="bi bi-chevron-right"></i>
+                            </div>
+                        </a>
+                    `;
+                });
+                html += '</div>';
+
+                $('#recentlyViewedList').html(html);
+            }
+
+            $('#clearViewedWidget').on('click', function() {
+                if (confirm('¿Limpiar el historial de tareas vistas?')) {
+                    $.ajax({
+                        url: '@Url.Action("LimpiarTareaRecientes", "Tarea")',
+                        type: 'POST',
+                        success: function() {
+                            loadRecentlyViewed();
+                        }
+                    });
+                }
+            });
+            function parseNetDate(value) {
+                const match = /\/Date\((\d+)\)\//.exec(value);
+                return match ? new Date(parseInt(match[1])) : new Date(value);
+            }
+
+            function getTimeAgo(date) {
+                const seconds = Math.floor((new Date() - date) / 1000);
+
+                if (seconds < 60) return 'Ahora';
+                if (seconds < 3600) return Math.floor(seconds / 60) + ' min';
+                if (seconds < 86400) return Math.floor(seconds / 3600) + ' h';
+                if (seconds < 604800) return Math.floor(seconds / 86400) + ' días';
+
+                return date.toLocaleDateString('es-ES');
+            }
+
+            function escapeHtml(text) {
+                if (text === null || text === undefined) return '';
+                text = String(text);
+                const map = {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#039;'
+                };
+                return text.replace(/[&<>"']/g, m => map[m]);
+            }
+        });
+    </script>
+}

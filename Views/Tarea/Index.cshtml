@@ -7,87 +7,127 @@
 }
 
 <div class="container mt-4">
-    <div class="row mb-4">
-        <div class="col-md-12">
-            <div class="d-flex justify-content-between align-items-center">
-                <h2>Tareas de Programación</h2>
-               @if (User.Identity.IsAuthenticated)
-                {
-                    <a href="@Url.Action("Crear", "Tarea")" class="btn btn-primary">
-                        <i class="bi bi-plus-circle"></i> Nueva Tarea
-                    </a>
-                }
-            </div>
-        </div>
-    </div>
-
-    <!-- Filtros -->
-    <div class="row mb-4">
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-3">
-                            <input type="text" id="searchInput" class="form-control" placeholder="Buscar por título o descripción...">
-                        </div>
-                        <div class="col-md-3">
-
-                            @Html.DropDownList(
-                                "TipTareaId",
-                                (SelectList)ViewBag.listaTipoTareas,
-                                "Seleccione un tipo",
-                                new { @class = "form-control", @name = "categoryFilter", id = "categoryFilter" }
-                            )
-                        </div>
-                        <div class="col-md-2">
-                            <select id="authorTask" class="form-control"> 
-                                <option value="">Todos los autores</option>
-                                <option value="my-task">Mi tareas</option>
-                                <option value="other-task">Tarea de Terceros</option>
-                            </select>
-                        </div>
-                        <div class="col-md-2">
-                            <select id="sortBy" class="form-control">
-                                <option value="" disabled selected>Ordenar por </option>
-                                <option value="recent">Más recientes</option>
-                                <option value="rating">Mejor calificadas</option>
-                                <option value="title">Por título</option> 
-                            </select>
-                        </div>
-                        <div class="col-md-2">
-                            <button id="filterBtn" class="btn btn-secondary w-100">Filtrar</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Lista de tareas -->
     <div class="row">
-        <div class="col-md-12">
-            <div id="tasksList">
-                <div class="text-center">
-                    <div class="spinner-border" role="status">
-                        <span class="visually-hidden">Cargando...</span>
+        <div class="@(ViewBag.IsAuthenticated ? "col-md-9" : "col-md-12")">
+            <div class="row mb-4">
+                <div class="col-md-12">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h2>Tareas de Programación</h2>
+                        @if (ViewBag.IsAuthenticated)
+                        {
+                            <a href="@Url.Action("Crear", "Tarea")" class="btn btn-primary">
+                                <i class="bi bi-plus-circle"></i> Nueva Tarea
+                            </a>
+                        }
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
 
-    <!-- Paginación -->
-    <div class="row mt-4">
-        <div class="col-md-12">
-            <nav id="paginationNav" class="d-none">
-                <ul class="pagination justify-content-center" id="pagination">
-                </ul>
-            </nav>
+            <!-- Filtros -->
+            <div class="row mb-4">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="position-relative">
+                                        <input type="text" id="searchInput" class="form-control"
+                                               placeholder="Buscar por título o descripción..."
+                                               value="@ViewBag.Buscar"
+                                               autocomplete="off">
+                                        <div id="searchSuggestions" class="dropdown-menu w-100" style="display: none;"></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+
+                                    @Html.DropDownList(
+                                        "TipTareaId",
+                                        (SelectList)ViewBag.listaTipoTareas,
+                                        "Seleccione un tipo",
+                                        new { @class = "form-control", @name = "categoryFilter", id = "categoryFilter" }
+                                    )
+                                </div>
+                                <div class="col-md-2">
+                                    <select id="authorTask" class="form-control">
+                                        <option value="">Todos los autores</option>
+                                        <option value="my-task">Mi tareas</option>
+                                        <option value="other-task">Tarea de Terceros</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <select id="sortBy" class="form-control">
+                                        <option value="" disabled selected>Ordenar por </option>
+                                        <option value="recent">Más recientes</option>
+                                        <option value="rating">Mejor calificadas</option>
+                                        <option value="title">Por título</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <button id="filterBtn" class="btn btn-secondary w-100"><i class="bi bi-search"></i> Buscar</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <!-- Búsquedas Recientes (solo si está autenticado) -->
+                            @if (ViewBag.IsAuthenticated && ViewBag.RecentSearches != null)
+                            {
+                                var recentSearches = (IEnumerable<dynamic>)ViewBag.RecentSearches;
+                                if (recentSearches.Any())
+                                {
+                                    <div class="mt-1 m-3">
+                                        <small class="text-muted">Búsquedas recientes:</small>
+                                        <div class="d-flex flex-wrap gap-1 mt-1">
+                                            @foreach (var recent in recentSearches)
+                                            {
+                                                <button class="btn btn-sm btn-outline-secondary recent-search"
+                                                        data-term="@recent.Busqueda"
+                                                        data-category="@recent.Categoria">
+                                                    <i class="bi bi-clock-history"></i> @recent.Busqueda
+                                                    @if (!string.IsNullOrEmpty(recent.Categoria))
+                                                    {
+                                                        <span class="badge bg-secondary ms-1">@recent.Categoria</span>
+                                                    }
+                                                </button>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lista de tareas -->
+            <div class="row">
+                <div class="col-md-auto">
+                    <div id="tasksList">
+                        <div class="text-center">
+                            <div class="spinner-border" role="status">
+                                <span class="visually-hidden">Cargando...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Paginación -->
+            <div class="row mt-4">
+                <div class="col-md-12">
+                    <nav id="paginationNav" class="d-none">
+                        <ul class="pagination justify-content-center" id="pagination">
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            @Html.Partial("../_RecienteTareaWidget")
         </div>
     </div>
 </div>
 
-@section Scripts { 
+@section Scripts {
     <script src="~/Scripts/Util/metodoAux.js"></script>
     <script>
         $(document).ready(function () {
@@ -100,20 +140,16 @@
             const itemsPerPage = 6;
             let currentPage = 1;
             //-------------------------------------------
-            var currentUser = "@User.Identity.Name";
-            console.log(currentUser);
-
-            var userFromCookie = "@Request.Cookies["Usuario"].Value";
-
-            var user = userFromCookie != null ? userFromCookie : "Invitado";
-            console.log("Usuario en JS:", user);
+            let user = "@ViewBag.UserId";
+            const isAuthenticated = @(ViewBag.IsAuthenticated ? "true" : "false");
+            let searchTimeout = null;
 
             // Cargar datos guardados al cargar la página
             loadSavedData();
             // Guardar datos en localStorage
             function saveFormData() {
                 const formData = {
-                    userData: user,
+                    userId: user,
                     search: $('#searchInput').val(),
                     category: $('#categoryFilter').val(),
                     author: $('#authorTask').val(),
@@ -133,24 +169,142 @@
 
             // Cargar datos guardados
             function loadSavedData() {
-                const savedData = localStorage.getItem(STORAGE_KEY + user);
+                let buscarLocal;
+                let tipoTareaLocal;
+                let autorLocal;
+                let ordenLocal;
+
+                let buscarUrl    = '@ViewBag.Buscar';
+                let tipoTareaUrl = '@ViewBag.TipoTarea';
+                let autorUrl     = '@ViewBag.Autor';
+                let ordenUrl     = '@ViewBag.Orden';
+
+                const savedData = user != null ? localStorage.getItem(STORAGE_KEY + user):null;
                 if (savedData) {
                     try {
+                        console.log(savedData);
                         const data = JSON.parse(savedData);
-                        if (data.userData = user) {
-                            $('#searchInput').val(data.search || '');
-                            $('#categoryFilter').val(data.category || '');
-                            $('#authorTask').val(data.author || '');
-                            $('#sortBy').val(data.sort || '');
+                        if (data.userId = user) {
+                            buscarLocal    = data.search;
+                            tipoTareaLocal = data.category;
+                            autorLocal     = data.author;
+                            ordenLocal     = data.sort;
                         }
 
                     } catch (e) {
                         console.error('Error al cargar datos guardados:', e);
                     }
                 }
+
+                $('#searchInput').val(buscarUrl || buscarLocal);
+                $('#categoryFilter').val(tipoTareaUrl || tipoTareaLocal);
+                $('#authorTask').val(autorUrl || autorLocal);
+                $('#sortBy').val(ordenUrl || ordenLocal);
             }
             //-------------------------------------------
             loadTasks();
+
+            // Autocompletado (solo si está autenticado)
+            if (isAuthenticated) {
+                $('#searchInput').on('input', function() {
+                    const term = $(this).val().trim();
+
+                    if (searchTimeout) {
+                        clearTimeout(searchTimeout);
+                    }
+
+                    if (term.length >= 2) {
+                        searchTimeout = setTimeout(function() {
+                            loadSearchSuggestions(term);
+                        }, 300);
+                    } else {
+                        $('#searchSuggestions').hide();
+                    }
+                });
+            }
+
+            // Cargar sugerencias
+            function loadSearchSuggestions(term) {
+                $.ajax({
+                    url: '@Url.Action("ObtSugerencia", "Tarea")',
+                    type: 'GET',
+                    data: { term: term },
+                    success: function(suggestions) {
+                        displaySearchSuggestions(suggestions);
+                    },
+                    error: function() {
+                        $('#searchSuggestions').hide();
+                    }
+                });
+            }
+
+            // Mostrar sugerencias
+            function displaySearchSuggestions(suggestions) {
+                if (suggestions.length === 0) {
+                    $('#searchSuggestions').hide();
+                    return;
+                }
+
+                let html = '';
+                suggestions.forEach(function(s) {
+                    html += `<a class="dropdown-item suggestion-item" href="#" data-term="${escapeHtml(s)}">
+                        <i class="bi bi-search"></i> ${escapeHtml(s)}
+                    </a>`;
+                });
+
+                $('#searchSuggestions').html(html).show();
+            }
+
+            // Seleccionar sugerencia
+            $(document).on('click', '.suggestion-item', function(e) {
+                e.preventDefault();
+                const term = $(this).data('term');
+                $('#searchInput').val(term);
+                $('#searchSuggestions').hide();
+                performSearch();
+
+            });
+
+            // Cerrar sugerencias al hacer click fuera
+            $(document).on('click', function(e) {
+                if (!$(e.target).closest('#searchInput, #searchSuggestions').length) {
+                    $('#searchSuggestions').hide();
+                }
+            });
+
+            // Búsquedas recientes
+            $('.recent-search').on('click', function() {
+                const term = $(this).data('term');
+                const category = $(this).data('category');
+
+                $('#searchInput').val(term);
+                if (category) {
+                    $('#categoryFilter').val(category);
+                }
+                performSearch();
+            });
+            function performSearch() {
+                const search = $('#searchInput').val();
+                const tipotarea = $('#categoryFilter').val();
+                const autor = $('#authorTask').val();
+                const orden = $('#sortBy').val();
+
+                saveFormData();
+                // Redirigir con parámetros (esto guardará en historial automáticamente)
+                let url = '@Url.Action("Index", "Tarea")';
+                const params = [];
+
+                if (search) params.push('buscar=' + encodeURIComponent(search));
+                if (tipotarea) params.push('tipoTarea=' + encodeURIComponent(tipotarea));
+                if (autor) params.push('autor=' + encodeURIComponent(autor));
+                if (orden) params.push('orden=' + encodeURIComponent(orden));
+
+                if (params.length > 0) {
+                    url += '?' + params.join('&');
+                }
+
+                window.location.href = url;
+            }
 
             // Cargar tareas
             function loadTasks() {
@@ -179,8 +333,6 @@
                     const matchesSearch = !searchTerm ||
                         (task.Titulo && task.Titulo.toLowerCase().includes(searchTerm)) ||
                         (task.Descripcion && task.Descripcion.toLowerCase().includes(searchTerm));
-
-                    console.log(category === task.TipoTareaId);
                     //Coincidencia con tipo de tarea
                     const matchesCategory = !category || task.TipoTareaId === Number(category);
                     //Coincidencia con el autor(Propio, tercero, todos)
@@ -202,8 +354,7 @@
                 }
 
                 currentPage = 1;
-                displayTasks();
-                saveFormData();
+                displayTasks(); 
             }
 
             // Mostrar tareas con paginación
@@ -234,7 +385,6 @@
                 const ratingStars = getRatingStars(task.AverageRating || 0);
                 const lenguajes = getLenguajes(task);
                 const detailUrl = '@Url.Action("Detalle", "Tarea")/' + task.TareaId;
-                console.log(task);
                 return `
                     <div class="col-md-4 mb-4">
                         <div class="card h-100 shadow-sm">
@@ -324,12 +474,15 @@
             });
 
             // Event listeners para filtros
-            $('#filterBtn').on('click', applyFilters);
+            $('#filterBtn').on('click', performSearch);// applyFilters
             $('#searchInput').on('keyup', function(e) {
                 if (e.key === 'Enter') {
-                    applyFilters();
+                    // applyFilters();
+
+                    performSearch();
                 }
-            }); 
+            });
         });
     </script>
+
 }
